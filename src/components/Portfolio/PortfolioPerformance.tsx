@@ -1,16 +1,18 @@
 import {Card} from "antd";
 import LinePortfolio from "./LinePortfolio.tsx";
-import {useState} from "react";
-import {useCrypto} from "../../hooks/useCrypto.ts";
-import type {CryptoData} from "../../types/CryptoData.ts";
+import {useContext, useState} from "react";
+import {ContextBoughtAsset} from "../../utility/Context.ts";
 
 export default function PortfolioPerformance() {
     const [activeTab, setActiveTab] = useState('ALL');
-    const {data} = useCrypto<CryptoData[]>(
-        'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h,7d,30d,1y&sparkline=true'
-    );
 
-    const dataArr = data === undefined ? [] : data;
+    const context = useContext(ContextBoughtAsset);
+
+    if(!context) {
+        throw new Error('List is nill');
+    }
+
+    const { boughtAssetContext } = context;
 
     return (
         <>
@@ -41,7 +43,7 @@ export default function PortfolioPerformance() {
                         </div>
                     </div>
                     <div style={{ width: '100%', height: '220px' }}>
-                        <LinePortfolio dataPortfolio={dataArr} />
+                        <LinePortfolio dataPortfolio={boughtAssetContext} />
                     </div>
                 </Card>
         </>

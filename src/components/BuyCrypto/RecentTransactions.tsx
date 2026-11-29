@@ -1,79 +1,76 @@
-import { Space, Table } from 'antd';
-import type { TableProps } from 'antd';
+import {Space, Table, type TableProps} from 'antd';
+import {useContext} from "react";
+import {ContextBoughtAsset} from "../../utility/Context.ts";
 
-interface DataType {
-    key: string;
-    name: string;
-    age: number;
-    address: string;
-}
-
-const columns: TableProps<DataType>['columns'] = [
+const columns: TableProps['columns'] = [
     {
+        key: '1',
         title: 'Asset',
         dataIndex: 'name',
-        key: 'name',
-        render: (text) => <p>{text}</p>,
+        render: (_, value) =>
+            <div className="flex items-center justify-between w-full">
+                    <div className="flex items-center gap-3">
+                        <img src={value.img} alt={value.name} className="w-[40px] h-[40px] object-contain"/>
+                        <div>
+                            <p className="font-semibold text-sm text-text-white">
+                                {value.name}
+                            </p>
+                            <p className="text-sm uppercase text-gray-400">
+                                {value.symbol}
+                            </p>
+                        </div>
+                    </div>
+            </div>
     },
     {
+        key: '2',
         title: 'Type',
-        dataIndex: 'age',
-        key: 'age',
-        render: () => <p className='text-accent font-semibold'>Purchase</p>,
+        dataIndex: 'type',
+        render: (_, value) =>
+            <p className='text-accent font-semibold'>
+                {value.type}
+            </p>,
     },
     {
+        key: '3',
         title: 'Data',
-        dataIndex: 'address',
-        key: 'address',
-        render: () => <p className='text-text-muted font-semibold'>{new Date(Date.now()).toLocaleString('ru-RU')}</p>,
+        dataIndex: 'data',
+        render: (_, value) => <p className='text-text-muted font-semibold'>{value.data}</p>,
     },
     {
+        key: '4',
         title: 'Amount',
-        key: 'action',
-        render: () => (
+        dataIndex: 'amount',
+        render: (_, value) => (
             <div className='flex gap-2' >
-                <p>0.0007546$</p>
-                <p className='text-text-muted'>($500.00)</p>
+                <p>{value.amount}</p>
+                <p className='text-text-muted'>${value.price}</p>
             </div>
         ),
     },
     {
+        key: '5',
         title: 'Status',
-        key: 'action',
-        render: () => (
+        dataIndex: 'status',
+        render: (_, value) => (
             <Space size="medium">
                 <span className="inline-flex items-center gap-2 w-fit px-2 py-1 rounded-sm text-xs text-slate-200 bg-emerald-900">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        Completed
+                    {value.status}
                     </span>
             </Space>
         ),
     },
 ];
 
-const data: DataType[] = [
-    {
-        key: '1',
-        name: 'John Brown',
-        age: 32,
-        address: 'New York No. 1 Lake Park',
-    },
-    {
-        key: '2',
-        name: 'Jim Green',
-        age: 42,
-        address: 'London No. 1 Lake Park',
-    },
-    {
-        key: '3',
-        name: 'Joe Black',
-        age: 32,
-        address: 'Sydney No. 1 Lake Park',
-    },
-];
 
 export default function RecentTransactions() {
+    const contextBoughtAsset = useContext(ContextBoughtAsset);
 
+    if(!contextBoughtAsset) {
+        throw new Error('list in null')
+    }
+    const { boughtAssetContext } = contextBoughtAsset
     return (
         <div className="bg-surface p-4 border border-border rounded-xl">
             <div className='flex justify-between items-center'>
@@ -83,7 +80,7 @@ export default function RecentTransactions() {
             <Table
                 className='table-transactions'
                 columns={columns}
-                dataSource={data}
+                dataSource={boughtAssetContext}
                 pagination={false}
             />
         </div>

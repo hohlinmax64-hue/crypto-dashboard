@@ -1,23 +1,53 @@
 import {Cell, Pie, PieChart, Tooltip} from "recharts";
+import {useContext} from "react";
+import {ContextBoughtAsset} from "../../utility/Context.ts";
+import CustomTooltip from "../LineCahrts/CustomTooltip.tsx";
 
 export default function PieChartPortfolio() {
-    const data = [
-        {name: 'BTC', price: 2500},
-        {name: 'ETH', price: 1500},
-        {name: 'SOL', price: 500},
-        {name: 'Other', price: 1300},
-    ]
+
+    const context = useContext(ContextBoughtAsset);
+
+    if(!context){
+        throw new Error('No context');
+    }
+
+    const { boughtAssetContext } = context;
+
+    function getGroupedAssets() {
+        if(!boughtAssetContext) {
+            throw new Error('2 BoughtAssets is not defined');
+        }
+
+        const getId = boughtAssetContext.map((currentValue) => ({
+            name: currentValue.name,
+            totalSum: currentValue.price,
+        }));
+
+        const idCoins = [...new Set(getId.map((currentValue) => currentValue.name))]
+        const grouped = idCoins.map((coinId) => {
+            const filteredId = getId.filter((coin) => coin.name === coinId);
+            return filteredId;
+        });
+        const total = grouped.map((grouped) => {
+            const name = grouped.find((currentValue) => currentValue.name)?.name;
+            const totalPrice = grouped.reduce((a, b) => a + Number(b.totalSum), 0);
+            return {name, totalPrice}
+        })
+        return total;
+    }
+
+    const a = getGroupedAssets();
 
     const COLORS = ["#0088FE", "#00C49F","#FFBB28", "#FF8042", "#F44236"]
     return (
         <>
             <PieChart width={200} height={200}>
-                <Pie data={data} dataKey="price">
-                    {data.map((crypto, index) => (
+                <Pie data={a} dataKey="totalPrice">
+                    {a?.map((crypto, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index]}/>
                     ))}
                 </Pie>
-                <Tooltip/>
+                <Tooltip content={CustomTooltip}/>
             </PieChart>
         </>
     )

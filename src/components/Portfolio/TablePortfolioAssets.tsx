@@ -1,97 +1,91 @@
-import { Table } from 'antd';
-import {useCrypto} from "../../hooks/useCrypto.ts";
-import type {CryptoData} from "../../types/CryptoData.ts";
+import {Space, Table, type TableProps} from 'antd';
+import {useContext} from "react";
+import {ContextBoughtAsset} from "../../utility/Context.ts";
 
-const { Column } = Table;
+const columns: TableProps['columns'] = [
+    {
+        key: '1',
+        title: 'Asset',
+        dataIndex: 'name',
+        render: (_, value) =>
+            <div className="flex items-center justify-between w-full">
+                <div className="flex items-center gap-3">
+                    <img src={value.img} alt={value.name} className="w-[40px] h-[40px] object-contain"/>
+                    <div>
+                        <p className="font-semibold text-sm text-text-white">
+                            {value.name}
+                        </p>
+                        <p className="text-sm uppercase text-gray-400">
+                            {value.symbol}
+                        </p>
+                    </div>
+                </div>
+            </div>
+    },
+    {
+        key: '2',
+        title: 'Type',
+        dataIndex: 'type',
+        render: (_, value) =>
+            <p className='text-accent font-semibold'>
+                {value.type}
+            </p>,
+    },
+    {
+        key: '3',
+        title: 'Data',
+        dataIndex: 'data',
+        render: (_, value) => <p className='text-text-muted font-semibold'>{value.data}</p>,
+    },
+    {
+        key: '4',
+        title: 'Amount',
+        dataIndex: 'amount',
+        render: (_, value) => (
+            <div className='flex gap-2' >
+                <p>{value.amount.toFixed(3)}</p>
+                <p className='text-text-muted'>${value.price}</p>
+            </div>
+        ),
+    },
+    {
+        key: '5',
+        title: 'Status',
+        dataIndex: 'status',
+        render: (_, value) => (
+            <Space size="medium">
+                <span className="inline-flex items-center gap-2 w-fit px-2 py-1 rounded-sm text-xs text-slate-200 bg-emerald-900">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    {value.status}
+                    </span>
+            </Space>
+        ),
+    },
+];
 
 export default function TablePortfolioAssets() {
-    const { data: coinsData } = useCrypto<CryptoData[]>(
-        'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h,7d,30d,1y&sparkline=true'
-    )
+    const context = useContext(ContextBoughtAsset);
+
+    if(!context){
+        throw new Error('list is null')
+    }
+
+    const { boughtAssetContext } = context
 
     return (
         <div>
             <Table
-                className="crypto-table"
-                dataSource={coinsData}
-                rowKey="id"
+                className='table-transactions'
+                columns={columns}
+                dataSource={boughtAssetContext}
                 pagination={{
-                    total: 6,
+                    total: boughtAssetContext?.length,
                     defaultCurrent: 1,
                     defaultPageSize: 3,
                     showSizeChanger: false,
                 }}
-            >
-                <Column title="ASSET"
-                        dataIndex="name"
-                        key="name"
-                        render={(record,value) =>
-                            <div className='flex items-center gap-2.5'>
-                                <img className='w-7.5 h-7.5' src={value.image} alt={value.name} />
-                                <div>
-                                    <p className='font-semibold text-xs'>{value.name}</p>
-                                    <p className='text-xs uppercase'>{value.symbol}</p>
-                                </div>
-                            </div>
-                }
-                />
-                <Column
-                    title="PRICE"
-                    dataIndex="current_price"
-                    key="current_price"
-                    render={(record, value) =>
-                        <p>${value.current_price === undefined || null ? 'Not info' : value.current_price.toLocaleString('en')}</p>
-                }
-                />
-                <Column
-                    title="24H"
-                    dataIndex="price_change_percentage_24h"
-                    key="price_change_percentage_24h"
-                    render={(record, value) =>
-                        <p
-                            style={{color: value.price_change_percentage_24h === undefined || null
-                                    ? 'var(--color-text-muted)'
-                                    : value.price_change_percentage_24h >= 0
-                                        ? 'var(--color-positive)'
-                                        : 'var(--color-negative)'
-                        }}
-                        >{value.price_change_percentage_24h === undefined || value.price_change_percentage_24h === null
-                            ? 'Not Info'
-                            : `${value.price_change_percentage_24h.toFixed(2)}%`
-                        }</p>
-                }
-                />
-                <Column
-                    title="MARKET CAP"
-                    dataIndex="market_cap"
-                    key="market_cap"
-                    render={(record, value) =>
-                        <p>{value.market_cap === undefined || null
-                            ? 'Not info'
-                            : value.market_cap >= 1000000000000
-                                ? `${value.market_cap.toLocaleString('en').slice(0, 4)}T`
-                                : `${value.market_cap.toLocaleString('en').slice(0, 4)}B`
-                        }</p>
-                }
-                />
-                <Column
-                    title="VOLUME"
-                    dataIndex="total_volume"
-                    key="total_volume"
-                    render={(record, value) =>
-                        <p>
-                            {value.total_volume === undefined || null
-                                ? 'Not info'
-                                : value.total_volume >= 1000000000000
-                                    ? `${value.total_volume.toLocaleString('en').slice(0, 4)}T`
-                                    : value.total_volume >= 1000000000
-                                        ? `${value.total_volume.toLocaleString('en').slice(0, 4)}B`
-                                        : `${value.total_volume.toLocaleString('en').slice(0, 5)}M`
-                            }
-                        </p>
-                    }
-                />
-            </Table>
+            />
+
         </div>
     )
 }
