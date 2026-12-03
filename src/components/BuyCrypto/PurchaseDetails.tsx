@@ -25,23 +25,52 @@ export default function PurchaseDetails() {
     }
 
     function sumReceiveCryptoAmount() {
-        const raw = inputAmountSum.replace(/[^\p{L}\p{N}\s]/gu, "");
-        if(raw === '' || cryptoChois === undefined) {
-            return null
+        const regex = /^[0-9]+(\.[0-9]+)?$/;
+
+        // 1. Проверяем формат введённой суммы
+        if (!regex.test(inputAmountSum)) {
+            return null;
         }
-        const num = Number(raw);
-        if(Number.isNaN(num)) {
-            return null
+
+        // 2. Проверяем, выбрана ли монета
+        if (cryptoChois === undefined) {
+            return null;
         }
-        const result = num / cryptoChois.current_price
+
+        // 3. Преобразуем строку в число
+        const num = Number(inputAmountSum);
+
+        // 4. Проверяем корректность и положительность суммы
+        if (!Number.isFinite(num) || num <= 0) {
+            return null;
+        }
+
+        // 5. Проверяем цену монеты
+        if (!Number.isFinite(cryptoChois.current_price) ||
+            cryptoChois.current_price <= 0) {
+            return null;
+        }
+
+        // 6. Рассчитываем количество приобретаемой криптовалюты
+        const result = num / cryptoChois.current_price;
+
+        if (!Number.isFinite(result) || result <= 0) {
+            return null;
+        }
+
         return result;
     }
 
     const resultBrouthCryptoAmount = sumReceiveCryptoAmount();
 
     function handleSBuyAsset() {
-        if (cryptoChois === undefined) {
-            return null
+        if (cryptoChois === null) {
+            return
+        }
+        const amount= sumReceiveCryptoAmount();
+
+        if (amount === null) {
+            return;
         }
         const bouthCryptoAmount: BouthCoinData = {
             id: cryptoChois?.id,
@@ -132,6 +161,7 @@ export default function PurchaseDetails() {
                 </div>
                 <button className='w-full bg-accent p-3 rounded-md text-lg font-bold'
                         onClick={handleSBuyAsset}
+                        disabled={inputAmountSum === ''}
                 >
                     Buy {cryptoChois?.symbol.toUpperCase()}
                 </button>

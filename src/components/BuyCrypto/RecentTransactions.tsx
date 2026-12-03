@@ -78,10 +78,15 @@ export default function RecentTransactions() {
                 <button className='text-accent'>View All</button>
             </div>
             <Table
-                className='table-transactions'
+                className='crypto-table table-transactions'
                 columns={columns}
                 dataSource={boughtAssetContext}
-                pagination={false}
+                pagination={{
+                    total: boughtAssetContext?.length,
+                    defaultCurrent: 1,
+                    defaultPageSize: 3,
+                    showSizeChanger: false,
+                }}
             />
         </div>
     )

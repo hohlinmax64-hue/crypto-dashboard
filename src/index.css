@@ -159,3 +159,7 @@ body {
 .table-transactions .ant-table-tbody > tr:hover > td {
     background: #1f2937 !important;
 }
+.table-transactions .ant-pagination {
+    margin-top: 24px;
+    padding: 18px;
+}

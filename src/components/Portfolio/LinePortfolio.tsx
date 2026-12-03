@@ -7,14 +7,13 @@ import {
     ResponsiveContainer
 } from 'recharts';
 import CustomTooltip from "../LineCahrts/CustomTooltip.tsx";
-import type {BouthCoinData} from "../../types/BouthCoinData.ts";
+import type {PortfolioHistory} from "../../types/PortfolioHistory.ts";
 
 interface LinePortfolioProps {
-    dataPortfolio: BouthCoinData[]
+    dataPortfolio: PortfolioHistory[];
 }
 
 export default function LinePortfolio({dataPortfolio}: LinePortfolioProps) {
-
 
     return (
         <>
@@ -28,7 +27,7 @@ export default function LinePortfolio({dataPortfolio}: LinePortfolioProps) {
 
                     <XAxis
                         stroke='var(--color-border)'
-                        dataKey='data'
+                        dataKey='timestamp'
                         tickFormatter={(tickItem) => new Date(tickItem).toLocaleDateString()}
                     />
 
@@ -36,7 +35,7 @@ export default function LinePortfolio({dataPortfolio}: LinePortfolioProps) {
 
                     <Line
                         type="linear"
-                        dataKey='price'
+                        dataKey='totalValue'
                         stroke="var(--color-accent)"
                         strokeWidth={2}
                         dot={false}

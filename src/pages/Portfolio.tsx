@@ -16,13 +16,13 @@ export default function Portfolio() {
     // }
 
     return (
-        <>
+        <div className='py-6'>
             <TotalProtfolioValue />
             <div className='flex gap-5 mb-6'>
                 <PortfolioPerformance />
                 <AssetAllocation />
             </div>
             <TablePortfolioAssets />
-        </>
+        </div>
     )
 }

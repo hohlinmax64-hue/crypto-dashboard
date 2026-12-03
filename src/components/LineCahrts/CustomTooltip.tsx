@@ -6,7 +6,6 @@ export default function CustomTooltip({active, payload}: TooltipContentProps) {
     }
 
     const price = Number(payload[0].value);
-    const name = payload[0].name;
     return (
         <div className=" rounded-lg border border-border bg-surface/95 px-3 py-2 shadow-xl backdrop-blur-sm">
             <div className="mb-1 flex items-center gap-2">
@@ -17,8 +16,6 @@ export default function CustomTooltip({active, payload}: TooltipContentProps) {
             </div>
 
             <div className="flex flex-col text-sm font-semibold tabular-nums text-text-white">
-                <p className="ml-2">Name: {name}</p>
-
                 <p className="ml-2">Price: ${price.toLocaleString("en-US", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,

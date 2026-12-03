@@ -1,4 +1,4 @@
-import {Space, Table, type TableProps} from 'antd';
+import {Table, type TableProps} from 'antd';
 import {useContext} from "react";
 import {ContextBoughtAsset} from "../../utility/Context.ts";
 
@@ -24,41 +24,25 @@ const columns: TableProps['columns'] = [
     },
     {
         key: '2',
-        title: 'Type',
-        dataIndex: 'type',
+        title: 'QUANTITY',
+        dataIndex: 'amount',
         render: (_, value) =>
-            <p className='text-accent font-semibold'>
-                {value.type}
-            </p>,
+                <p>{value.amount}</p>
     },
     {
         key: '3',
-        title: 'Data',
-        dataIndex: 'data',
-        render: (_, value) => <p className='text-text-muted font-semibold'>{value.data}</p>,
+        title: 'PRICE',
+        dataIndex: 'price',
+        render: (_, value) => <p className='text-text-white font-semibold'>${value.price.toLocaleString('en-US')}</p>,
     },
     {
         key: '4',
-        title: 'Amount',
-        dataIndex: 'amount',
+        title: 'VALUE',
+        dataIndex: 'totalSum',
         render: (_, value) => (
             <div className='flex gap-2' >
-                <p>{value.amount.toFixed(3)}</p>
-                <p className='text-text-muted'>${value.price}</p>
+                <p className='text-text-white'>${value.totalSum.toLocaleString('en-Us')}</p>
             </div>
-        ),
-    },
-    {
-        key: '5',
-        title: 'Status',
-        dataIndex: 'status',
-        render: (_, value) => (
-            <Space size="medium">
-                <span className="inline-flex items-center gap-2 w-fit px-2 py-1 rounded-sm text-xs text-slate-200 bg-emerald-900">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    {value.status}
-                    </span>
-            </Space>
         ),
     },
 ];
@@ -69,17 +53,53 @@ export default function TablePortfolioAssets() {
     if(!context){
         throw new Error('list is null')
     }
-
     const { boughtAssetContext } = context
 
+    function getGroupedAssets() {
+
+        const getId = boughtAssetContext?.map((currentValue) => ({
+            id: currentValue.id,
+            name: currentValue.name,
+            symbol: currentValue.symbol,
+            img: currentValue.img,
+            price: currentValue.current_price,
+            amount: currentValue.amount,
+            totalSum: currentValue.price,
+        }));
+
+        const idCoins = [...new Set(getId.map((currentValue) => currentValue.id))]
+        const grouped = idCoins.map((coinId) => {
+            const filteredId = getId.filter((coin) => coin.id === coinId);
+            return filteredId;
+        });
+        const total = grouped.map((grouped) => {
+            const id = grouped[0].id;
+            const name = grouped[0].name;
+            const img = grouped[0].img;
+            const symbol = grouped[0].symbol;
+            const price = grouped[0].price;
+            const amount = grouped.reduce((a, b) => a + Number(b.amount), 0);
+            const totalSum = grouped.reduce((a, b) => a + Number(b.totalSum), 0);
+
+            return {id, name, symbol, price, img, amount, totalSum}
+        })
+        return total;
+    }
+
+    const res = getGroupedAssets(boughtAssetContext);
+
     return (
-        <div>
+        <div className='bg-surface border-border rounded-lg'>
+            <div className='flex items-center gap-7 p-4'>
+                <h2 className='text-xl text-text-white font-semibold'> Your assets</h2>
+                <p className='text-text-muted text-xs'>Simulated holdings</p>
+            </div>
             <Table
-                className='table-transactions'
+                className='crypto-table table-transactions'
                 columns={columns}
-                dataSource={boughtAssetContext}
+                dataSource={res}
                 pagination={{
-                    total: boughtAssetContext?.length,
+                    total: res?.length,
                     defaultCurrent: 1,
                     defaultPageSize: 3,
                     showSizeChanger: false,

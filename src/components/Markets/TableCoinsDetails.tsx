@@ -1,9 +1,10 @@
 import { Table } from 'antd';
 import {useCrypto} from "../../hooks/useCrypto.ts";
 import type {CryptoData} from "../../types/CryptoData.ts";
-import {useState} from "react";
+import {useContext, useState} from "react";
 import {FilterCoinsGainers, FilterCoinsLosers} from "../../utility/FilterTableCoinsDetails.ts";
 import type {GlobalMarketData} from "../../types/GlobalMarketData.ts";
+import {ContextFavoriteAsset} from "../../utility/Context.ts";
 
 const { Column } = Table;
 
@@ -18,6 +19,14 @@ export default function TableCoinsDetails() {
         'https://api.coingecko.com/api/v3/global'
     )
 
+    const context = useContext(ContextFavoriteAsset)
+
+    if(!context) {
+        throw new Error('Could not find a market data');
+    }
+
+    const {favoriteAssets, setFavoriteAssets} = context
+
     function filteredData() {
         const filterData = coinsData ?? []
         if(activeTab === 'All') {
@@ -30,6 +39,20 @@ export default function TableCoinsDetails() {
             return FilterCoinsLosers(filterData)
         }
         return filterData
+    }
+
+    function handleFavoriteAssets(coin: CryptoData) {
+        setFavoriteAssets((prev) => {
+            const value = new Set(prev)
+            if(value.has(coin)){
+                value.delete(coin)
+            }
+            else {
+                value.add(coin)
+            }
+            return value
+        })
+        console.log('Favorite Assets:', favoriteAssets)
     }
 
     return (
@@ -127,7 +150,7 @@ export default function TableCoinsDetails() {
                     title="24H"
                     dataIndex="price_change_percentage_24h"
                     key="price_change_percentage_24h"
-                    render={(record, value) =>
+                    render={(_, value) =>
                         <p
                             style={{color: value.price_change_percentage_24h === undefined || null
                                 ? 'var(--color-text-muted)'
@@ -145,7 +168,7 @@ export default function TableCoinsDetails() {
                     title="MARKET CAP"
                     dataIndex="market_cap"
                     key="market_cap"
-                    render={(record, value) =>
+                    render={(_, value) =>
                     <p>{value.market_cap === undefined || null
                         ? 'Not info'
                         : value.market_cap >= 1000000000000
@@ -177,8 +200,8 @@ export default function TableCoinsDetails() {
                     title=""
                     key='market_cap_rank'
                     dataIndex="market_cap_rank"
-                    render={()=>
-                        <button>☆</button>
+                    render={(_, value) =>
+                        <button onClick={() => handleFavoriteAssets(value)}>☆</button>
                 }
                 />
             </Table>
