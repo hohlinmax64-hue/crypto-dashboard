@@ -56,7 +56,6 @@ export default function TablePortfolioAssets() {
     const { boughtAssetContext } = context
 
     function getGroupedAssets() {
-
         const getId = boughtAssetContext?.map((currentValue) => ({
             id: currentValue.id,
             name: currentValue.name,
@@ -67,26 +66,29 @@ export default function TablePortfolioAssets() {
             totalSum: currentValue.price,
         }));
 
-        const idCoins = [...new Set(getId.map((currentValue) => currentValue.id))]
+        const idCoins = [...new Set(getId?.map((currentValue) => currentValue.id))]
         const grouped = idCoins.map((coinId) => {
-            const filteredId = getId.filter((coin) => coin.id === coinId);
+            const filteredId = getId?.filter((coin) => coin.id === coinId);
             return filteredId;
         });
         const total = grouped.map((grouped) => {
-            const id = grouped[0].id;
-            const name = grouped[0].name;
-            const img = grouped[0].img;
-            const symbol = grouped[0].symbol;
-            const price = grouped[0].price;
-            const amount = grouped.reduce((a, b) => a + Number(b.amount), 0);
-            const totalSum = grouped.reduce((a, b) => a + Number(b.totalSum), 0);
+            if(!grouped) {
+                throw new Error('Grupped grouped asset not found.');
+            }
+            const id = grouped[0]?.id;
+            const name = grouped[0]?.name;
+            const img = grouped[0]?.img;
+            const symbol = grouped[0]?.symbol;
+            const price = grouped[0]?.price;
+            const amount = grouped?.reduce((a, b) => a + Number(b.amount), 0);
+            const totalSum = grouped?.reduce((a, b) => a + Number(b.totalSum), 0);
 
             return {id, name, symbol, price, img, amount, totalSum}
         })
         return total;
     }
 
-    const res = getGroupedAssets(boughtAssetContext);
+    const res = getGroupedAssets();
 
     return (
         <div className='bg-surface border-border rounded-lg'>

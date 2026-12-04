@@ -16,8 +16,8 @@ export function FavoriteAssets() {
     const {setFavoriteAssets, favoriteAssets} = context
     const favoritesArray: CryptoData[] = Array.from(favoriteAssets);
 
-    function handleRemoveFavoriteAssets(id: CryptoData) {
-        const result = favoritesArray.filter((fav: CryptoData) => fav.id !== id.id)
+    function handleRemoveFavoriteAssets(coin: CryptoData) {
+        const result = favoritesArray.filter((fav: CryptoData) => fav !== coin)
         setFavoriteAssets(result);
         return result;
     }

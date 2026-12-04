@@ -25,7 +25,7 @@ export default function TableCoinsDetails() {
         throw new Error('Could not find a market data');
     }
 
-    const {favoriteAssets, setFavoriteAssets} = context
+    const {setFavoriteAssets} = context
 
     function filteredData() {
         const filterData = coinsData ?? []
@@ -52,7 +52,6 @@ export default function TableCoinsDetails() {
             }
             return value
         })
-        console.log('Favorite Assets:', favoriteAssets)
     }
 
     return (
@@ -128,7 +127,7 @@ export default function TableCoinsDetails() {
                 <Column title="ASSET"
                         dataIndex="name"
                         key="name"
-                        render={(record,value) =>
+                        render={(_,value) =>
                             <div className='flex items-center gap-2.5'>
                                 <img className='w-7.5 h-7.5' src={value.image} alt={value.name} />
                                 <div>
@@ -142,7 +141,7 @@ export default function TableCoinsDetails() {
                     title="PRICE"
                     dataIndex="current_price"
                     key="current_price"
-                    render={(record, value) =>
+                    render={(_, value) =>
                         <p>${value.current_price === undefined || null ? 'Not info' : value.current_price.toLocaleString('en')}</p>
                 }
                 />
@@ -182,7 +181,7 @@ export default function TableCoinsDetails() {
                     title="VOLUME"
                     dataIndex="total_volume"
                     key="total_volume"
-                    render={(record, value) =>
+                    render={(_, value) =>
                         <p>
                             {value.total_volume === undefined || null
                                 ? 'Not info'
@@ -200,7 +199,7 @@ export default function TableCoinsDetails() {
                     title=""
                     key='market_cap_rank'
                     dataIndex="market_cap_rank"
-                    render={(_, value) =>
+                    render={(_, value: CryptoData) =>
                         <button onClick={() => handleFavoriteAssets(value)}>☆</button>
                 }
                 />

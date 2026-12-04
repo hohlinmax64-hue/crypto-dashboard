@@ -38,7 +38,7 @@ export default function TotalProtfolioValue() {
                 amount: currentValue.amount,
                 invested: currentValue.totalSum,
                 currentPrice: idData?.current_price,
-                currency: currentValue.amount * idData?.current_price,
+                currency: Number(currentValue.amount) * Number(idData?.current_price),
             }
         });
         return a

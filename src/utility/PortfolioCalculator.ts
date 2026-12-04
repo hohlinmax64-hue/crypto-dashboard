@@ -15,7 +15,7 @@ export function calculatorPortfolio(groupedAssets: GroupedAsset[], historuPriceA
 
         const b = history?.map((item) => ({
             timestamp: item[0],
-            totalValue: amounts * item[1],
+            totalValue: Number(amounts) * item[1],
         }));
         b?.forEach((item) => {
             const currentValue = map.get(item.timestamp) ?? 0
