@@ -42,7 +42,7 @@ export default function PieChartPortfolio() {
     return (
         <>
             <PieChart width={200} height={200}>
-                <Pie data={a} dataKey="totalPrice">
+                <Pie data={a.slice(0, 5)} dataKey="totalPrice">
                     {a?.map((crypto, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index]}/>
                     ))}

@@ -28,9 +28,6 @@ export default function PortfolioPerformance() {
         throw new Error('contextHistoryAssets is nill');
     }
 
-    console.log('portfolioHistory:', portfolioHistory);
-    console.log('Array?', Array.isArray(portfolioHistory));
-
     return (
         <>
             <Card style={{

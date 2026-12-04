@@ -31,17 +31,17 @@ const columns: TableProps['columns'] = [
     },
     {
         key: '3',
-        title: 'PRICE',
-        dataIndex: 'price',
-        render: (_, value) => <p className='text-text-white font-semibold'>${value.price.toLocaleString('en-US')}</p>,
+        title: 'VALUE',
+        dataIndex: 'currentValue',
+        render: (_, value) => <p className='text-text-white font-semibold'>${value.currentValue.toLocaleString('en-US')}</p>,
     },
     {
         key: '4',
-        title: 'VALUE',
-        dataIndex: 'totalSum',
+        title: 'Price',
+        dataIndex: 'currentPrice',
         render: (_, value) => (
             <div className='flex gap-2' >
-                <p className='text-text-white'>${value.totalSum.toLocaleString('en-Us')}</p>
+                <p className='text-text-white'>${value.currentPrice.toLocaleString('en-Us')}</p>
             </div>
         ),
     },
@@ -61,12 +61,15 @@ export default function TablePortfolioAssets() {
             name: currentValue.name,
             symbol: currentValue.symbol,
             img: currentValue.img,
-            price: currentValue.current_price,
-            amount: currentValue.amount,
-            totalSum: currentValue.price,
+            buyPrice: Number(currentValue.price),
+            currentPrice: Number(currentValue.current_price),
+            amount: Number(currentValue.amount),
+            totalInvested:
+                Number(currentValue.price) * Number(currentValue.amount),
         }));
 
         const idCoins = [...new Set(getId?.map((currentValue) => currentValue.id))]
+
         const grouped = idCoins.map((coinId) => {
             const filteredId = getId?.filter((coin) => coin.id === coinId);
             return filteredId;
@@ -75,15 +78,31 @@ export default function TablePortfolioAssets() {
             if(!grouped) {
                 throw new Error('Grupped grouped asset not found.');
             }
-            const id = grouped[0]?.id;
-            const name = grouped[0]?.name;
-            const img = grouped[0]?.img;
-            const symbol = grouped[0]?.symbol;
-            const price = grouped[0]?.price;
-            const amount = grouped?.reduce((a, b) => a + Number(b.amount), 0);
-            const totalSum = grouped?.reduce((a, b) => a + Number(b.totalSum), 0);
 
-            return {id, name, symbol, price, img, amount, totalSum}
+            const id = grouped[0].id
+            const name = grouped[0].name
+            const symbol = grouped[0].symbol
+            const img = grouped[0].img
+
+            const averageBuyPrice = grouped.reduce((a, b) => a + Number(b.amount) * Number(b.currentPrice), 0);
+            const amount = grouped?.reduce((a, b) => a + Number(b.amount), 0);
+            const totalSum = grouped?.reduce((a, b) => a + Number(b.totalInvested), 0);
+
+            const price = averageBuyPrice / amount;
+            const currentPrice = grouped[0]?.currentPrice;
+            const currentValue = amount * currentPrice;
+
+            return {
+                id,
+                name,
+                symbol,
+                price,
+                img,
+                amount,
+                totalSum,
+                currentPrice,
+                currentValue
+            }
         })
         return total;
     }
@@ -99,6 +118,7 @@ export default function TablePortfolioAssets() {
             <Table
                 className='crypto-table table-transactions'
                 columns={columns}
+                rowKey='id'
                 dataSource={res}
                 pagination={{
                     total: res?.length,
