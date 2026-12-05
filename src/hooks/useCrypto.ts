@@ -9,6 +9,6 @@ export function useCrypto<T>(url: string, enabled=true) {
         gcTime: 30 * 60 * 1000,
         refetchOnWindowFocus: false,
         enabled: enabled,
-        retry: 1
+        retry: false,
     })
 }

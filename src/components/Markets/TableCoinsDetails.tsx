@@ -7,13 +7,12 @@ import type {GlobalMarketData} from "../../types/GlobalMarketData.ts";
 import {ContextFavoriteAsset} from "../../utility/Context.ts";
 
 const { Column } = Table;
-
+const API_KEY = import.meta.env.VITE_COINGECKO_API_KEY;
 export default function TableCoinsDetails() {
     const [activeTab, setActiveTab] = useState('All');
 
     const { data: coinsData } = useCrypto<CryptoData[]>(
-        'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h,7d,30d,1y&sparkline=true'
-    )
+        `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&x_cg_demo_api_key=${API_KEY}`    )
 
     const { data: globalData } = useCrypto<GlobalMarketData>(
         'https://api.coingecko.com/api/v3/global'

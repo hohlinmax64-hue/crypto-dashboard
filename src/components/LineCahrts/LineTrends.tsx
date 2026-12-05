@@ -9,6 +9,9 @@ import {
 import CustomTooltip from "./CustomTooltip.tsx";
 
 export default function LineTrends({data}: any) {
+    if (!data) {
+        return null;
+    }
     const priceCrypto = Array.from(data.price)
     const objPriceArr = priceCrypto.map((item) => ({
         price: item

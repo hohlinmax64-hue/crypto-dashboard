@@ -1,6 +1,6 @@
 import {Card} from "antd";
 import {type ChangeEvent, useContext, useState} from "react";
-import {ChoisContext, ContextBoughtAsset} from "../../utility/Context.ts";
+import {BalanceContext, ChoisContext, ContextBoughtAsset} from "../../utility/Context.ts";
 import type {BouthCoinData} from "../../types/BouthCoinData.ts";
 
 export default function PurchaseDetails() {
@@ -8,6 +8,13 @@ export default function PurchaseDetails() {
 
     const contextBoughtAsset = useContext(ContextBoughtAsset);
     const contextChoisCoin = useContext(ChoisContext);
+    const contextBalance = useContext(BalanceContext);
+
+    if(!contextBalance){
+        throw new Error("Input Amount Sum");
+    }
+
+    const {setBalance} = contextBalance;
 
     if(!contextChoisCoin){
         throw new Error('PurchaseDetails must be used within the context')
@@ -27,37 +34,30 @@ export default function PurchaseDetails() {
     function sumReceiveCryptoAmount() {
         const regex = /^[0-9]+(\.[0-9]+)?$/;
 
-        // 1. Проверяем формат введённой суммы
         if (!regex.test(inputAmountSum)) {
             return null;
         }
 
-        // 2. Проверяем, выбрана ли монета
         if (cryptoChois === undefined) {
             return null;
         }
 
-        // 3. Преобразуем строку в число
         const num = Number(inputAmountSum);
 
-        // 4. Проверяем корректность и положительность суммы
         if (!Number.isFinite(num) || num <= 0) {
             return null;
         }
 
-        // 5. Проверяем цену монеты
         if (!Number.isFinite(cryptoChois.current_price) ||
             cryptoChois.current_price <= 0) {
             return null;
         }
 
-        // 6. Рассчитываем количество приобретаемой криптовалюты
         const result = num / cryptoChois.current_price;
 
         if (!Number.isFinite(result) || result <= 0) {
             return null;
         }
-
         return result;
     }
 
@@ -73,18 +73,19 @@ export default function PurchaseDetails() {
             return;
         }
         const bouthCryptoAmount: BouthCoinData = {
-            id: cryptoChois?.id,
-            name: cryptoChois?.name,
-            img: cryptoChois?.image,
-            symbol: cryptoChois?.symbol,
+            id: String(cryptoChois?.id),
+            name: String(cryptoChois?.name),
+            img: String(cryptoChois?.image),
+            symbol: String(cryptoChois?.symbol),
             price: inputAmountSum,
-            current_price: cryptoChois?.current_price,
+            current_price: Number(cryptoChois?.current_price),
             type: 'Purchase',
             amount: Number(resultBrouthCryptoAmount),
             data: new Date().toLocaleDateString("ru-RU"),
             status: 'Completed',
         };
         setBoughtAssetContext(prev => [...prev, bouthCryptoAmount])
+        setBalance(prev => prev - Number(inputAmountSum))
     }
 
 

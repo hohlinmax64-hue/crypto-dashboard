@@ -31,7 +31,21 @@ export default function PortfolioChart() {
                     backgroundColor: 'var(--color-surface)',
                     border: '1px solid var(--color-border)',
                 }}>
-                    <p className="text-center text-xl text-text-white">Pleas Change a coin from "Market trends"</p>
+                    <div className="flex items-center gap-3 rounded-lg border border-positive/40 bg-surface p-4">
+
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-positive/10">
+                            <AlertCircle
+                                size={18}
+                                className="text-positive"
+                            />
+                        </div>
+
+                        <div className="flex">
+                            <h3 className="text-sm font-semibold text-text-white">
+                                Pleas Change a coin from "Market trends"
+                            </h3>
+                        </div>
+                    </div>
                 </Card>) :
                 (<Card style={{
                     width: '720px',

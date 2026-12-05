@@ -6,14 +6,17 @@ import {calculatorPortfolio} from "../utility/PortfolioCalculator.ts";
 import type {MarketChartResponse} from "../types/MarketChartResponse.ts";
 
 
+const API_KEY = import.meta.env.VITE_COINGECKO_API_KEY;
 
-export function usePortfolioHistory(list: GroupedAsset[], day: number | string) {
+export function usePortfolioHistory(list: GroupedAsset[], days: number) {
     const results = useQueries({
         queries: list.map((item) => ({
-            queryKey: ['coinId', item.id, day],
-            queryFn: () => fetcher<MarketChartResponse>(`https://api.coingecko.com/api/v3/coins/${item.id}/market_chart?vs_currency=usd&days=${day}`),
+            queryKey: ['coinId', item.id, days],
+            queryFn: () => fetcher<MarketChartResponse>(
+                `https://api.coingecko.com/api/v3/coins/${item.id}/market_chart?vs_currency=usd&days=${days}&x_cg_demo_api_key=${API_KEY}`            ),
             staleTime: 5 * 60 * 1000,
             enabled: Boolean(item.id),
+            retry: false
         })),
     })
 

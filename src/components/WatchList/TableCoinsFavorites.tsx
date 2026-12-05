@@ -15,11 +15,14 @@ export function FavoriteAssets() {
 
     const {setFavoriteAssets, favoriteAssets} = context
     const favoritesArray: CryptoData[] = Array.from(favoriteAssets);
+    console.log('Favorite assets array: ', favoritesArray);
 
     function handleRemoveFavoriteAssets(coin: CryptoData) {
-        const result = favoritesArray.filter((fav: CryptoData) => fav !== coin)
-        setFavoriteAssets(result);
-        return result;
+        setFavoriteAssets((prev) => {
+            const updatedFavorites = new Set(prev);
+            updatedFavorites.delete(coin);
+            return updatedFavorites;
+        })
     }
 
     const columns: TableProps['columns'] = [
@@ -81,8 +84,9 @@ export function FavoriteAssets() {
     ];
 
     return (
-        <>
+        <div className='bg-surface border-border rounded-lg p-4'>
             <Table
+                rowKey="id"
                 className='crypto-table table-favorites'
                 columns={columns}
                 dataSource={favoritesArray}
@@ -93,6 +97,6 @@ export function FavoriteAssets() {
                     showSizeChanger: false,
                 }}
             />
-        </>
+        </div>
     )
 }

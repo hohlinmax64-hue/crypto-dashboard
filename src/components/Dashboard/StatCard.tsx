@@ -93,7 +93,12 @@ export default function StatCard(){
             }}>
                 <div className=''>
                     <p className='text-text-muted font-medium text-sm mb-2'>BTC Dominance</p>
-                    <h2 className='text-xl font-semibold mb-2'>{data?.data.market_cap_percentage.btc.toFixed(1)}%</h2>
+                    <h2 className='text-xl font-semibold mb-2'>{
+                        data?.data.market_cap_percentage.btc === undefined
+                            ? 'Not info'
+                            : data?.data.market_cap_percentage.btc.toFixed(2)
+                        }%
+                    </h2>
                     <div className='flex gap-10'>
                         <p className='font-semibold text-xs text-negative'>{data?.data.market_cap_change_percentage_24h_usd.toFixed(2)}%</p>
                         <p className='font-normal text-text-muted text-xs'>vs. last 24 hours</p>

@@ -78,6 +78,7 @@ export default function RecentTransactions() {
                 <button className='text-accent'>View All</button>
             </div>
             <Table
+                rowKey='id'
                 className='crypto-table table-transactions'
                 columns={columns}
                 dataSource={boughtAssetContext}
