@@ -10,13 +10,13 @@ const columns: TableProps['columns'] = [
         render: (_, value) =>
             <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-3">
-                        <img src={value.img} alt={value.name} className="w-[40px] h-[40px] object-contain"/>
+                        <img src={value.asset.img} alt={value.asset.name} className="w-[40px] h-[40px] object-contain"/>
                         <div>
                             <p className="font-semibold text-sm text-text-white">
-                                {value.name}
+                                {value.asset.name}
                             </p>
                             <p className="text-sm uppercase text-gray-400">
-                                {value.symbol}
+                                {value.asset.symbol}
                             </p>
                         </div>
                     </div>
@@ -28,14 +28,14 @@ const columns: TableProps['columns'] = [
         dataIndex: 'type',
         render: (_, value) =>
             <p className='text-accent font-semibold'>
-                {value.type}
+                {value.asset.type}
             </p>,
     },
     {
         key: '3',
         title: 'Data',
         dataIndex: 'data',
-        render: (_, value) => <p className='text-text-muted font-semibold'>{value.data}</p>,
+        render: (_, value) => <p className='text-text-muted font-semibold'>{value.asset.data}</p>,
     },
     {
         key: '4',
@@ -43,8 +43,8 @@ const columns: TableProps['columns'] = [
         dataIndex: 'amount',
         render: (_, value) => (
             <div className='flex gap-2' >
-                <p>{value.amount}</p>
-                <p className='text-text-muted'>${value.price}</p>
+                <p>{value.asset.amount}</p>
+                <p className='text-text-muted'>${value.asset.price}</p>
             </div>
         ),
     },
@@ -56,7 +56,7 @@ const columns: TableProps['columns'] = [
             <Space size="medium">
                 <span className="inline-flex items-center gap-2 w-fit px-2 py-1 rounded-sm text-xs text-slate-200 bg-emerald-900">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    {value.status}
+                    {value.asset.status}
                     </span>
             </Space>
         ),
@@ -65,12 +65,19 @@ const columns: TableProps['columns'] = [
 
 
 export default function RecentTransactions() {
+
     const contextBoughtAsset = useContext(ContextBoughtAsset);
 
     if(!contextBoughtAsset) {
         throw new Error('list in null')
     }
     const { boughtAssetContext } = contextBoughtAsset
+
+    const transactions = boughtAssetContext?.map((item) => ({
+        id: crypto.randomUUID(),
+        asset: item
+    }));
+
     return (
         <div className="bg-surface p-4 border border-border rounded-xl">
             <div className='flex justify-between items-center'>
@@ -78,12 +85,12 @@ export default function RecentTransactions() {
                 <button className='text-accent'>View All</button>
             </div>
             <Table
-                rowKey='id'
-                className='crypto-table table-transactions'
+                className='crypto-table table-ReacentTransactions'
                 columns={columns}
-                dataSource={boughtAssetContext}
+                rowKey="id"
+                dataSource={transactions}
                 pagination={{
-                    total: boughtAssetContext?.length,
+                    total: transactions?.length,
                     defaultCurrent: 1,
                     defaultPageSize: 3,
                     showSizeChanger: false,

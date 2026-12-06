@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 body {
+    background-color: var(--color-surface);
     font-family: 'Inter', sans-serif;
 }
 
@@ -160,6 +161,37 @@ body {
     background: #1f2937 !important;
 }
 .table-transactions .ant-pagination {
+    margin-top: 24px;
+    padding: 18px;
+}
+
+
+.table-ReacentTransactions .ant-table {
+    background: var(--color-surface) !important;
+
+}
+
+.table-ReacentTransactions .ant-table-thead > tr > th {
+    background: var(--color-surface) !important;
+    color: var(--color-text-muted) !important;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.table-ReacentTransactions .ant-table-thead > tr > th::before {
+    display: none !important;
+}
+
+.table-ReacentTransactions .ant-table-tbody > tr > td {
+    background: var(--color-surface);
+    color: white;
+    border-bottom: 1px solid var(--color-border);
+    height: auto;
+}
+
+.table-ReacentTransactions .ant-table-tbody > tr:hover > td {
+    background: #1f2937 !important;
+}
+.table-ReacentTransactions .ant-pagination {
     margin-top: 24px;
     padding: 18px;
 }

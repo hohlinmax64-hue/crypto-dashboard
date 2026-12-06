@@ -1,4 +1,4 @@
-import {useContext} from "react";
+import {useCallback, useContext} from "react";
 import {ContextFavoriteAsset} from "../../utility/Context.ts";
 import type {CryptoData} from "../../types/CryptoData.ts";
 import { Table } from 'antd';
@@ -15,15 +15,14 @@ export function FavoriteAssets() {
 
     const {setFavoriteAssets, favoriteAssets} = context
     const favoritesArray: CryptoData[] = Array.from(favoriteAssets);
-    console.log('Favorite assets array: ', favoritesArray);
 
-    function handleRemoveFavoriteAssets(coin: CryptoData) {
+    const handleRemoveFavoriteAssets = useCallback((coin: CryptoData) => {
         setFavoriteAssets((prev) => {
             const updatedFavorites = new Set(prev);
             updatedFavorites.delete(coin);
             return updatedFavorites;
         })
-    }
+    }, [])
 
     const columns: TableProps['columns'] = [
         {
@@ -67,7 +66,7 @@ export function FavoriteAssets() {
             title: '7D TREND',
             key: 'action',
             render: (_, item) => (
-                <div className='w-full h-[50px]'>
+                <div className='w-full h-12.5'>
                     <LineTrends data={item.sparkline_in_7d}/>
                 </div>
             ),

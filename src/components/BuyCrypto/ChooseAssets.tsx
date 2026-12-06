@@ -4,7 +4,7 @@ import type { RadioChangeEvent } from 'antd';
 import { Radio } from 'antd';
 import {useCrypto} from "../../hooks/useCrypto.ts";
 import type {CryptoData} from "../../types/CryptoData.ts";
-import {type ChangeEvent, useContext, useState} from "react";
+import {type ChangeEvent, useContext, useMemo, useState} from "react";
 import {ChoisContext} from "../../utility/Context.ts";
 import {SearchAssets} from "../../utility/SearchAssets.ts";
 
@@ -18,10 +18,12 @@ export default function ChooseAssets() {
     const [value, setValue] = useState(1);
 
     const context = useContext(ChoisContext)
-    const searchdFilter = SearchAssets({
-        assets: data,
-        input: inputValue}
-    )
+    const searchdFilter = useMemo(() => {
+        return SearchAssets({
+            assets: data,
+            input: inputValue}
+        )
+    }, [inputValue, data])
 
     if (context === null) {
         throw new Error('No choisCoin found.');

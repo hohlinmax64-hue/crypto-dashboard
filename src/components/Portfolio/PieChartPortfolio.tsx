@@ -1,5 +1,5 @@
 import {Cell, Pie, PieChart, Tooltip} from "recharts";
-import {useContext} from "react";
+import {useContext, useMemo} from "react";
 import {ContextBoughtAsset} from "../../utility/Context.ts";
 import CustomTooltip from "../LineCahrts/CustomTooltip.tsx";
 
@@ -12,7 +12,7 @@ export default function PieChartPortfolio() {
 
     const { boughtAssetContext } = context;
 
-    function getGroupedAssets() {
+    const getGroupedAssets = useMemo(() => {
         if(!boughtAssetContext) {
             throw new Error('2 BoughtAssets is not defined');
         }
@@ -33,9 +33,9 @@ export default function PieChartPortfolio() {
             return {name, totalPrice}
         })
         return total;
-    }
+    }, [boughtAssetContext])
 
-    const arr = getGroupedAssets();
+    const arr = getGroupedAssets;
     const COLORS = ["#0088FE", "#00C49F","#FFBB28", "#FF8042", "#F44236"]
 
     return (

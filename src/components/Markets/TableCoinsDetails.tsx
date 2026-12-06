@@ -1,7 +1,7 @@
 import { Table } from 'antd';
 import {useCrypto} from "../../hooks/useCrypto.ts";
 import type {CryptoData} from "../../types/CryptoData.ts";
-import {useContext, useState} from "react";
+import {useCallback, useContext, useMemo, useState} from "react";
 import {FilterCoinsGainers, FilterCoinsLosers} from "../../utility/FilterTableCoinsDetails.ts";
 import type {GlobalMarketData} from "../../types/GlobalMarketData.ts";
 import {ContextFavoriteAsset} from "../../utility/Context.ts";
@@ -15,7 +15,7 @@ export default function TableCoinsDetails() {
         `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&x_cg_demo_api_key=${API_KEY}`    )
 
     const { data: globalData } = useCrypto<GlobalMarketData>(
-        'https://api.coingecko.com/api/v3/global'
+        `https://api.coingecko.com/api/v3/global?x_cg_demo_api_key=${API_KEY}`
     )
 
     const context = useContext(ContextFavoriteAsset)
@@ -26,7 +26,7 @@ export default function TableCoinsDetails() {
 
     const {setFavoriteAssets} = context
 
-    function filteredData() {
+    const filteredData = useMemo(() => {
         const filterData = coinsData ?? []
         if(activeTab === 'All') {
             return filterData
@@ -38,9 +38,22 @@ export default function TableCoinsDetails() {
             return FilterCoinsLosers(filterData)
         }
         return filterData
-    }
+    }, [coinsData, activeTab])
 
-    function handleFavoriteAssets(coin: CryptoData) {
+    // function handleFavoriteAssets(coin: CryptoData) {
+    //     setFavoriteAssets((prev) => {
+    //         const value = new Set(prev)
+    //         if(value.has(coin)){
+    //             value.delete(coin)
+    //         }
+    //         else {
+    //             value.add(coin)
+    //         }
+    //         return value
+    //     })
+    // }
+
+    const handleFavoriteAssets = useCallback((coin: CryptoData) => {
         setFavoriteAssets((prev) => {
             const value = new Set(prev)
             if(value.has(coin)){
@@ -51,7 +64,7 @@ export default function TableCoinsDetails() {
             }
             return value
         })
-    }
+    }, [])
 
     return (
         <div>
@@ -107,10 +120,10 @@ export default function TableCoinsDetails() {
                 </div>
             <Table
                 className="crypto-table"
-                dataSource={filteredData()}
+                dataSource={filteredData}
                 rowKey="id"
                 pagination={{
-                    total: filteredData().length,
+                    total: filteredData.length,
                     defaultCurrent: 1,
                     defaultPageSize: 6,
                     showSizeChanger: false,

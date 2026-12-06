@@ -1,5 +1,5 @@
 import {Card} from "antd";
-import {type ChangeEvent, useContext, useState} from "react";
+import {type ChangeEvent, useCallback, useContext, useMemo, useState} from "react";
 import {BalanceContext, ChoisContext, ContextBoughtAsset} from "../../utility/Context.ts";
 import type {BouthCoinData} from "../../types/BouthCoinData.ts";
 
@@ -31,7 +31,7 @@ export default function PurchaseDetails() {
         setInputAmountSum(e.target.value);
     }
 
-    function sumReceiveCryptoAmount() {
+    const sumReceiveCryptoAmount = useMemo(() => {
         const regex = /^[0-9]+(\.[0-9]+)?$/;
 
         if (!regex.test(inputAmountSum)) {
@@ -59,15 +59,13 @@ export default function PurchaseDetails() {
             return null;
         }
         return result;
-    }
+    }, [inputAmountSum,  cryptoChois]);
 
-    const resultBrouthCryptoAmount = sumReceiveCryptoAmount();
-
-    function handleSBuyAsset() {
+    const handleSBuyAsset = useCallback(() => {
         if (cryptoChois === null) {
             return
         }
-        const amount= sumReceiveCryptoAmount();
+        const amount= sumReceiveCryptoAmount;
 
         if (amount === null) {
             return;
@@ -80,14 +78,13 @@ export default function PurchaseDetails() {
             price: inputAmountSum,
             current_price: Number(cryptoChois?.current_price),
             type: 'Purchase',
-            amount: Number(resultBrouthCryptoAmount),
+            amount: Number(sumReceiveCryptoAmount),
             data: new Date().toLocaleDateString("ru-RU"),
             status: 'Completed',
         };
         setBoughtAssetContext(prev => [...prev, bouthCryptoAmount])
         setBalance(prev => prev - Number(inputAmountSum))
-    }
-
+    }, [])
 
     return (
         <Card styles={{
@@ -106,8 +103,8 @@ export default function PurchaseDetails() {
             <div className="flex justify-between items-center mb-6">
                 {cryptoChois &&
                     <div className="flex items-center gap-2 ">
-                        <img src={cryptoChois?.image} alt={cryptoChois?.name} className="w-[40px] h-[40px] object-contain" />
-                        <div className="w-[300px] flex flex-col">
+                        <img src={cryptoChois?.image} alt={cryptoChois?.name} className="w-10 h-10 object-contain" />
+                        <div className="w-75 flex flex-col">
                             <p className='text-text-white text-lg font-semibold mr-1'>{cryptoChois?.name}</p>
                             <p className='text-text-muted text-lg'>({cryptoChois?.symbol.toUpperCase()})</p>
                         </div>
@@ -143,8 +140,8 @@ export default function PurchaseDetails() {
                         <span>
                             {cryptoChois &&
                                 <span className='flex items-center gap-1'>
-                                    {resultBrouthCryptoAmount}
-                                <img src={cryptoChois?.image} alt={cryptoChois?.name} className="w-[40px] h-[40px] object-contain"/>
+                                    {sumReceiveCryptoAmount}
+                                <img src={cryptoChois?.image} alt={cryptoChois?.name} className="w-10 h-10 object-contain"/>
                             </span>}
                         </span>
                     </div>
@@ -153,7 +150,7 @@ export default function PurchaseDetails() {
                     <p className='text-text-muted text-sm'>Network free</p>
                     <p className='text-text-white text-lg'>0.00$</p>
                 </div>
-                <div className="w-full h-[1px] bg-border mb-3" />
+                <div className="w-full h-px bg-border mb-3" />
                 <div className="flex justify-between items-center mb-5">
                     <h3 className='text-xl text-text-white'>Total</h3>
                     <h3 className='text-xl text-text-white'>{

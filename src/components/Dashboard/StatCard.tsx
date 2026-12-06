@@ -2,8 +2,12 @@ import { Card, Space } from 'antd';
 import {useCrypto} from "../../hooks/useCrypto.ts";
 import type {GlobalMarketData} from "../../types/GlobalMarketData.ts";
 
+const API_KEY = import.meta.env.VITE_COINGECKO_API_KEY;
+
 export default function StatCard(){
-    const {data} = useCrypto<GlobalMarketData>('https://api.coingecko.com/api/v3/global')
+    const { data } = useCrypto<GlobalMarketData>(
+        `https://api.coingecko.com/api/v3/global?x_cg_demo_api_key=${API_KEY}`
+    )
 
     return (
         <Space size={20} style={{
