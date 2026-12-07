@@ -84,7 +84,13 @@ export default function PurchaseDetails() {
         };
         setBoughtAssetContext(prev => [...prev, bouthCryptoAmount])
         setBalance(prev => prev - Number(inputAmountSum))
-    }, [])
+    }, [
+        cryptoChois,
+        sumReceiveCryptoAmount,
+        inputAmountSum,
+        setBoughtAssetContext,
+        setBalance
+    ])
 
     return (
         <Card styles={{

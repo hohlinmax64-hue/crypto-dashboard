@@ -11,13 +11,13 @@ export default function CoinTable() {
 
     const minSort = useMemo(() => {
         return [...data ?? []].sort((a, b) => (a.price_change_percentage_24h ?? 0)- (b.price_change_percentage_24h ?? 0))
-            .slice(0, 5)
+            .slice(0, 2)
     }, [data])
 
     const maxSort = useMemo(() => {
         return [...data ?? []].sort(
             (a, b) => (b.price_change_percentage_24h ?? 0) - (a.price_change_percentage_24h ?? 0))
-            .slice(0, 2)
+            .slice(0, 3)
     }, [data])
 
     if(isLoading) {
@@ -34,7 +34,7 @@ export default function CoinTable() {
                     <p className='text-xs text-text-muted mb-3'>TOP GAINERS</p>
                 </div>
                 <div className='flex flex-col gap-5 mb-4'>
-                    {maxSort?.slice(0, 3).map((item) => (
+                    {maxSort?.map((item) => (
                         <CoinTableItem key={item.id} crypto={item}/>
                     ))}
                 </div>
@@ -42,7 +42,7 @@ export default function CoinTable() {
                     <div className='w-full h-[1px] bg-border mb-4'></div>
                     <p className='text-xs text-text-muted mb-3'>TOP LOSERS</p>
                     <div className='flex flex-col gap-3'>
-                        {minSort?.slice(0, 2).map((item) => (
+                        {minSort?.map((item) => (
                             <CoinTableItem key={item.id} crypto={item}/>
                         ))}
                     </div>

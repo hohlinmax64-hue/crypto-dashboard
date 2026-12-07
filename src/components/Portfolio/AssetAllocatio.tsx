@@ -10,14 +10,6 @@ export default function AssetAllocation() {
     }
     const {boughtAssetContext} = contextBouthAssets;
 
-    // function getInvestedAmount() {
-    //     if(!boughtAssetContext) {
-    //         throw new Error('2 BoughtAssets is not defined');
-    //     }
-    //     const value = boughtAssetContext.reduce((acc, currentValue) => acc + Number(currentValue.price), 0);
-    //     return value
-    // }
-    //
     const getInvestedAmount = useMemo(() => {
         if(!boughtAssetContext) {
             throw new Error('2 BoughtAssets is not defined');

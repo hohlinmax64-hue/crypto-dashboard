@@ -13,6 +13,8 @@ import type {BouthCoinData} from "./types/BouthCoinData.ts";
 import type {PortfolioHistory} from "./types/PortfolioHistory.ts";
 
 const API_KEY = import.meta.env.VITE_COINGECKO_API_KEY;
+console.log("API KEY:", API_KEY);
+console.log("ENV:", import.meta.env.MODE);
 
 function App(){
     const [balance, setBalance] = useState<number>(10000)
